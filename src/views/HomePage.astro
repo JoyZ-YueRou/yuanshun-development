@@ -1,0 +1,251 @@
+---
+// 首页：首屏、公司概况（简短版 + 数据）、四个业务概览。详细内容在 /about。
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Photo from '../components/Photo.astro';
+import Num from '../components/Num.astro';
+import Facts from '../components/Facts.astro';
+import { heroPhoto } from '../data/image-config.mjs';
+import { getPhotoSources } from '../data/photos';
+import { getSite } from '../data/site';
+import { getBusinesses } from '../data/business';
+import { businessHref, navPaths } from '../data/nav';
+import { localize, pagePaths, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const site = getSite(lang);
+const businesses = getBusinesses(lang);
+const heroSizes = '100vw';
+const heroSources = await getPhotoSources(heroPhoto);
+---
+<BaseLayout lang={lang} page="home" businesses={businesses}>
+  {heroSources && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      href={heroSources.src}
+      imagesrcset={heroSources.srcset}
+      imagesizes={heroSources.srcset ? heroSizes : undefined}
+      fetchpriority="high"
+    />
+  )}
+
+  <!-- 首屏 -->
+  <section slot="hero" class="hero on-dark" id="top" aria-labelledby="hero-title">
+    <div class="hero-media" id="hero-media">
+      <Photo lang={lang} name={heroPhoto} alt={site.hero.alt} priority sizes={heroSizes} sources={heroSources} />
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <h1 class="display hero-title" id="hero-title">{site.hero.headline}</h1>
+      <span class="hero-rule" aria-hidden="true"></span>
+      <p class="lead hero-dek">{site.hero.dek}</p>
+      <div class="hero-actions">
+        <a class="link" href={localize(lang, navPaths.business)}>{site.ui.heroBusiness}</a>
+        <a class="link" href={navPaths.contact}>{site.ui.heroContact}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 公司概况：简短版正文 + 数据，详细内容见 /about -->
+  <section class="container grid about" id="intro" aria-labelledby="intro-title">
+    <div class="about-text">
+      <h2 class="h2" id="intro-title"><Num text={site.about.title} /></h2>
+      <p class="body about-body">{site.about.summary}</p>
+      <a class="link" href={localize(lang, pagePaths.about)}>{site.about.button}</a>
+      <Facts lang={lang} />
+    </div>
+    <div class="media about-media hover-zoom" data-drift>
+      <Photo lang={lang} name="greenhouse-interior" alt={site.about.photoAlt} />
+    </div>
+  </section>
+
+  <!-- 业务概览：编号、名称、地点、一句话，链接到 /about#b1–b4 -->
+  <section class="container grid overview" id="overview" aria-labelledby="overview-title">
+    <div class="overview-head">
+      <h2 class="h2" id="overview-title">{site.business.title}</h2>
+      <p class="caption overview-intro">{site.business.intro}</p>
+    </div>
+    <ol class="overview-list">
+      {businesses.map((b) => (
+        <li>
+          <a class="overview-item" href={businessHref(lang, b.id)}>
+            <span class="num overview-num">{b.number}</span>
+            <span class="overview-name">
+              <span class="overview-title">{b.name}</span>
+              <span class="caption">{b.tag}</span>
+            </span>
+            <span class="overview-text">{b.text}</span>
+            <span class="overview-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ============ 首屏 ============ */
+  .hero {
+    position: relative;
+    min-height: max(560px, min(100svh, 920px));
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    color: var(--ivory);
+    background: var(--ink);
+  }
+  /* 上方多留 16px，视差下移时不露底 */
+  .hero-media {
+    position: absolute;
+    top: calc(-1 * var(--drift));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    will-change: transform;
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, var(--scrim-2) 0%, var(--scrim-0) 22%),
+      linear-gradient(to top, var(--scrim-4) 0%, var(--scrim-3) 28%, var(--scrim-1) 55%, var(--scrim-0) 72%),
+      linear-gradient(to right, var(--scrim-2) 0%, var(--scrim-0) 60%);
+  }
+  .hero-inner {
+    position: relative;
+    padding-top: calc(var(--header-h) + var(--s-7));
+    padding-bottom: calc(var(--radius-sheet) + var(--s-8));
+  }
+  .hero-title, .hero-dek { text-shadow: var(--hero-text-shadow); }
+  .hero-title { max-width: 12em; }
+  .hero-title:lang(zh) { font-size: calc(var(--fs-display) * 2 / 3); }
+  .hero-rule {
+    display: block;
+    width: var(--s-7);
+    height: var(--rule-w);
+    margin-top: var(--s-5);
+    background: var(--accent);
+  }
+  .hero-dek { margin-top: var(--s-5); }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-6);
+    margin-top: var(--s-6);
+  }
+  .hero-actions .link { font-size: var(--fs-body); }
+
+  /* ============ 公司概况：文 1–5 栏，图 7–12 栏 ============ */
+  .about {
+    align-items: center;
+    row-gap: var(--s-7);
+  }
+  .about-text { grid-column: 1 / span 5; }
+  .about-body { margin: var(--s-5) 0; }
+  .about-media {
+    grid-column: 7 / span 6;
+    aspect-ratio: 4 / 3;
+  }
+
+  /* ============ 业务概览：标题 1–4 栏，列表 5–12 栏 ============ */
+  .overview {
+    padding-top: var(--s-10);
+    align-items: start;
+  }
+  .overview-head { grid-column: 1 / span 4; }
+  .overview-intro { margin-top: var(--s-2); }
+  .overview-list {
+    grid-column: 5 / -1;
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+  .overview-item {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: baseline;
+    padding: var(--s-5) 0;
+    border-top: var(--rule-w) solid var(--rule);
+  }
+  .overview-num {
+    grid-column: 1;
+    color: var(--accent);
+    font-size: var(--fs-lead);
+  }
+  .overview-name {
+    grid-column: 2 / span 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .overview-title {
+    font-family: var(--serif);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .overview-text {
+    grid-column: 4 / span 4;
+    font-size: var(--fs-small);
+    line-height: 1.7;
+  }
+  .overview-arrow {
+    grid-column: 8;
+    justify-self: end;
+    color: var(--ink);
+  }
+  .overview-item:hover .overview-title,
+  .overview-item:hover .overview-arrow { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .overview-title, .overview-arrow { transition: color 300ms ease, transform 300ms var(--ease); }
+    .overview-item:hover .overview-arrow { transform: translateX(var(--s-1)); }
+  }
+
+  /* ============ 平板 768–1023（8 栏） ============ */
+  @media (max-width: 1023px) {
+    .about-text { grid-column: 1 / span 4; }
+    .about-media {
+      grid-column: 5 / span 4;
+      aspect-ratio: 4 / 5;
+    }
+    .overview { padding-top: var(--s-9); }
+    .overview-head, .overview-list { grid-column: 1 / -1; }
+    .overview-head { margin-bottom: var(--s-6); }
+  }
+
+  /* ============ 手机 < 768（4 栏） ============ */
+  @media (max-width: 767px) {
+    /* 标题、简介、链接都在一屏之内 */
+    .hero { min-height: 100svh; }
+    .hero-inner { padding-bottom: calc(var(--radius-sheet) + var(--s-7)); }
+    .hero-rule, .hero-dek { margin-top: var(--s-4); }
+    .hero-dek { font-size: var(--fs-body); }
+    /* 英文标题词长，手机上缩小一档，避免单词贴边 */
+    .hero-title:lang(en) { font-size: clamp(36px, 10.5vw, 50px); }
+    .hero-actions { margin-top: var(--s-5); }
+
+    .about-text, .about-media { grid-column: 1 / -1; }
+    .about-media { aspect-ratio: 4 / 3; }
+
+    .overview { padding-top: var(--s-8); }
+    .overview-item {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: var(--s-4);
+      row-gap: var(--s-2);
+    }
+    .overview-num { grid-row: 1; }
+    .overview-name {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .overview-arrow {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .overview-text {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

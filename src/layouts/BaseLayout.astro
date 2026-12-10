@@ -1,0 +1,117 @@
+---
+// 全站外壳：<head>、顶栏、内容面板（沙色 + 照片底纹）、页脚、交互脚本。
+// 首页把首屏放进 hero 插槽；没有首屏的页面，顶栏一开始就是实色。
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/500.css';
+import '@fontsource/noto-sans-sc/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '../styles/global.css';
+import fs from 'node:fs';
+import path from 'node:path';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Wash from '../components/Wash.astro';
+import { getNav } from '../data/nav';
+import { ogImagePath } from '../data/image-config.mjs';
+import { brand, getSite, wash } from '../data/site';
+import { htmlLang, langs, localize, pagePaths, type Lang, type PageKey } from '../i18n';
+import { withBase } from '../paths';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  businesses: readonly { id: string; name: string }[];
+  ogImage?: string; // public/ 下的路径，默认 /images/og-cover.jpg
+}
+
+const { lang, page, businesses, ogImage = ogImagePath } = Astro.props;
+const site = getSite(lang);
+const links = getNav(lang, businesses);
+const metadata = page === 'about' ? site.pages.about : { title: brand[lang], description: site.description };
+const { title, description } = metadata;
+const hasHero = Astro.slots.has('hero');
+const siteUrl = Astro.site;
+const faviconPng = withBase('/brand/logo-mark.png');
+const ogUrl = siteUrl && fs.existsSync(path.join(process.cwd(), 'public', ogImage))
+  ? new URL(withBase(ogImage), siteUrl).href
+  : undefined;
+const pagePath = pagePaths[page];
+const canonicalPath = page === 'about' && Astro.url.pathname.endsWith('/') ? `${pagePath}/` : pagePath;
+const alternates = siteUrl
+  ? langs.map((locale) => ({
+      locale,
+      href: new URL(localize(locale, canonicalPath), siteUrl).href,
+    }))
+  : [];
+const canonical = alternates.find(({ locale }) => locale === lang)?.href;
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#241D17" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/brand/logo-mark.svg')} />
+    <link rel="icon" type="image/png" href={faviconPng} />
+    <link rel="apple-touch-icon" href={faviconPng} />
+    <slot name="head" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.map(({ locale, href }) => <link rel="alternate" hreflang={htmlLang[locale]} href={href} />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogUrl && <meta property="og:image" content={ogUrl} />}
+    {ogUrl && <meta itemprop="image" content={ogUrl} />}
+    <meta itemprop="name" content={title} />
+    <meta itemprop="description" content={description} />
+  </head>
+  <body>
+    <SiteHeader lang={lang} current={page} solid={!hasHero} links={links.header} />
+
+    <slot name="hero" />
+
+    <!-- 内容层：沙色面板（有首屏时压住首屏底部），一直延续到页脚 -->
+    <main class:list={['sheet', !hasHero && 'sheet--flush']}>
+      <Wash layers={wash[page]} />
+      <slot />
+    </main>
+
+    <SiteFooter lang={lang} links={links.footer} businessLinks={links.businesses} />
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
+
+<style>
+  .sheet {
+    position: relative;
+    z-index: 2;
+    margin-top: calc(-1 * var(--radius-sheet));
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--paper);
+    padding-block: var(--s-10);
+    /* 裁切固定定位的照片底纹，使其只出现在面板内 */
+    clip-path: inset(0 round var(--radius-sheet) var(--radius-sheet) 0 0);
+  }
+  /* 没有首屏：面板从顶栏下方开始，不再上压，也不要圆角 */
+  .sheet--flush {
+    margin-top: 0;
+    border-radius: 0;
+    clip-path: inset(0);
+    padding-top: calc(var(--header-h) + var(--s-9));
+  }
+  @media (max-width: 1023px) {
+    .sheet { padding-block: var(--s-9); }
+    .sheet--flush { padding-top: calc(var(--header-h) + var(--s-8)); }
+  }
+  @media (max-width: 767px) {
+    .sheet { padding-block: var(--s-8); }
+    .sheet--flush { padding-top: calc(var(--header-h) + var(--s-7)); }
+  }
+</style>

@@ -1,2 +1,139 @@
-# yuanshun-development
-Yuanshun Development bilingual website — NYU web design final project
+# 远顺发展 · Yuanshun Development website
+
+The corporate website of 北京远顺企业管理发展有限公司 (Beijing Yuanshun Enterprise Management Development Co., Ltd.), a Beijing company that manages and operates assets across real estate investment, asset operation, property management and ecological agriculture.
+
+The site has two page templates, Home and About, each published in Chinese and English. It is a fast, static site built with [Astro](https://astro.build). The look is editorial: warm sand paper with a faint photographic texture, serif headlines, one oxblood accent, and quiet scroll motion.
+
+| | Chinese | English |
+|---|---|---|
+| Home | `/` | `/en/` |
+| About (company, business segments, member companies) | `/about` | `/en/about` |
+
+Live course project: [Yuanshun Development on NYU i6](https://i6.cims.nyu.edu/~zz11406/FInal/).
+
+## Getting Started
+
+### Requirements
+
+- [Node.js](https://nodejs.org) 22 or 24 (LTS)
+- npm (comes with Node.js)
+
+### Run it locally
+
+The quickest way on a Mac is to double-click **`打开网站.command`** in the project folder. The first time, it installs dependencies, then it starts the preview and opens the browser. Close the Terminal window to stop it.
+
+From a terminal:
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:4321.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the local preview with live reload at http://localhost:4321 |
+| `npm run build` | Builds the finished site into `dist/` |
+| `npm run preview` | Serves the built `dist/` folder locally, to check a build before uploading |
+| `npm run images` | Turns originals in `images-src/` into web-ready photos in `public/images/` |
+
+### Deploy
+
+For the current NYU i6 deployment, run:
+
+```bash
+npm run build -- --base /~zz11406/FInal
+```
+
+Upload the contents of `dist/` to the existing `FInal` web folder on i6. For a site hosted at a domain root, run `npm run build`. Both builds produce static files.
+
+### Feature list
+
+**Pages and navigation**
+- Two pages per language: a Home overview and a full About page.
+- Chinese and English versions share the same page structure, photos, and navigation. The **EN / 中文** button carries the current section anchor across languages.
+- A fixed header that is frosted glass over the hero and turns solid once you scroll past it, with the current page underlined.
+- A reading progress bar under the header.
+- Links that land just below the header, and on phones just below the sticky business tabs.
+
+**Content**
+- A full-screen hero with a tagline and blur-up image loading, so there is no empty flash.
+- A company summary with key figures (area under management, homeowners served, farmland, cities).
+- Four business segments, each with its own layout and details: operating companies, figures, services and projects. A pinned index highlights the segment in view.
+- Five member companies with founding dates, descriptions and projects.
+- A footer with address, tap-to-call phone number, navigation and business links.
+
+**Design and motion**
+- A warm sand background with a fixed photo texture that cross-fades between sections.
+- A 1.333 type scale, Chinese serif and sans fonts, and Cormorant Garamond numerals.
+- One accent colour, one link style, and a consistent 4/8px spacing scale and 12-column grid.
+- Gentle parallax, image drift and fade-ins. All motion is switched off for visitors who prefer reduced motion.
+- Body text contrast of at least 7:1, including over the photo texture. Visible keyboard focus rings.
+- Layouts for desktop, tablet and phone, checked at 1440, 768, 375 and 320px wide.
+
+**Under the hood**
+- Static HTML with very little JavaScript. Each script runs only if its elements exist on the page.
+- Fonts are self-hosted and split into subsets, with no Google Fonts dependency.
+- An image pipeline that resizes and colour-grades photos and creates the WeChat share image.
+- SEO basics: a title and description per page, canonical URLs, `hreflang` alternates, and Open Graph tags.
+
+The detailed, component-by-component list is in [FEATURES.md](FEATURES.md).
+
+## Project structure
+
+```text
+src/
+  pages/          Route files. Each is one line that renders a view in zh or en
+    index.astro, about.astro, en/index.astro, en/about.astro
+  views/          The page templates: HomePage.astro, AboutPage.astro
+  layouts/        BaseLayout.astro: head, header, content sheet, footer, scripts
+  components/     SiteHeader, SiteFooter, Brand, Facts, Photo, Wash, Num
+  data/           All copy and links (see "Editing content")
+  scripts/        Small browser scripts: header, scroll effects, business index,
+                  fades, photo wash, language switch
+  styles/         global.css: design tokens and shared styles
+  i18n.ts         Language list and Chinese ⇄ English path mapping
+  paths.ts        Shared base path for links and public assets
+public/
+  brand/          Logo (SVG and PNG)
+  images/         Processed photos (generated by npm run images)
+images-src/       Original photos
+docs/设计规范.md   Full design specification (in Chinese)
+```
+
+## Editing content
+
+All text lives in `src/data/`. The page templates contain none, so you never need to touch them to change wording.
+
+| What | Where |
+|---|---|
+| Headlines, company text, key figures, contact details, button and menu labels | `src/data/site.ts`: the `zh` block for Chinese, the `en` block for English |
+| The four business segments and their photo layouts | `src/data/business.ts`. Each record has shared settings and a `copy` block for each language. |
+| The five member companies | `src/data/members.ts`. Each record has shared project references and a `copy` block for each language. |
+| Business names, project names, and repeated business figures | `src/data/portfolio.ts`. Both pages use the same names and figures where they recur. |
+| Header and footer links | `src/data/nav.ts` |
+| Colours, type sizes, spacing | `src/styles/global.css` (`:root`) |
+| Domain used for share cards and canonical links | `astro.config.mjs` (`site`) |
+
+To change a photo, keep one original per filename stem in `images-src/`, run `npm run images`, and check the result in the preview. The build reads the generated image dimensions for responsive image selection.
+
+The copy comes from the client's company profile (「”远顺发展“企业简介(1) 2.docx」).
+
+## Before launch
+
+- Have the client confirm the English company names and the pinyin project names.
+- Add the email address and the ICP licence number to the footer.
+- Set the real domain in `astro.config.mjs`.
+- Replace or label the AI-generated renders. The hero image carries a 豆包 watermark.
+
+## Project documents
+
+- [FEATURES.md](FEATURES.md): every finished component, and how it works.
+- [PROMPT_LOG.md](PROMPT_LOG.md): every prompt used to build the site, with what each one achieved.
+- [docs/设计规范.md](docs/设计规范.md): design specification (colours with contrast ratios, type scale, grid, motion, photo layer).

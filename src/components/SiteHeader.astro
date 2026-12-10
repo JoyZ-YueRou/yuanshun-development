@@ -1,0 +1,149 @@
+---
+// 顶栏：有首屏时先为毛玻璃，滚过首屏后为实色；没有首屏的页面一开始就是实色（solid）。下方是阅读进度条。
+import Brand from './Brand.astro';
+import type { HeaderLink } from '../data/nav';
+import { getSite } from '../data/site';
+import { htmlLang, localize, pagePaths, type Lang, type PageKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  current: PageKey;
+  links: HeaderLink[];
+  solid?: boolean;
+}
+const { lang, current, links, solid = false } = Astro.props;
+const { ui } = getSite(lang);
+const otherLang: Lang = lang === 'zh' ? 'en' : 'zh';
+---
+<header class:list={['site-header', 'on-dark', solid && 'is-solid']} id="site-header">
+  <div class="container header-inner">
+    <Brand lang={lang} />
+    <nav class="header-nav" aria-label={ui.navAria}>
+      {links.map(({ href, hideOnPhone, page, label }) => (
+        <a href={href} class:list={[hideOnPhone && 'nav-hide-phone']} aria-current={page === current ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+    <!-- 语言切换：跳到另一种语言的同一页（脚本会带上当前锚点） -->
+    <a
+      class="lang-switch"
+      href={localize(otherLang, pagePaths[current])}
+      hreflang={htmlLang[otherLang]}
+      lang={htmlLang[otherLang]}
+      aria-label={ui.switchName}
+      data-lang-switch
+    >{ui.switchLabel}</a>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    color: var(--ivory);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .site-header.is-solid { background: var(--ink); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header { background: var(--glass-fallback); }
+  }
+  .header-inner {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .header-inner > :global(.brand) { margin-right: auto; }
+  .header-nav {
+    display: flex;
+    gap: var(--s-6);
+    font-size: var(--fs-small);
+    letter-spacing: 0.1em;
+  }
+  .header-nav a {
+    position: relative;
+    white-space: nowrap;
+  }
+  .header-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  /* 当前页：与业务目录当前项同样的 2px 牛血红短线 */
+  .header-nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(-1 * var(--s-2));
+    height: 2px;
+    background: var(--accent);
+  }
+
+  /* 语言切换：细框小按钮，与导航文字同色 */
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 28px;
+    padding: 0 var(--s-2);
+    border: var(--rule-w) solid var(--on-dark-muted);
+    border-radius: 2px;
+    font-size: var(--fs-caption);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .lang-switch:hover { border-color: currentColor; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header { transition: background-color 300ms ease; }
+    .lang-switch { transition: border-color 300ms ease; }
+  }
+  /* 英文导航不需要中文的宽字距 */
+  .header-nav:lang(en) { letter-spacing: 0.02em; }
+
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  @media (max-width: 767px) {
+    .header-inner, .header-nav { gap: var(--s-4); }
+    .nav-hide-phone { display: none; }
+    .lang-switch {
+      min-width: 36px;
+      height: 26px;
+      padding: 0 var(--s-1);
+    }
+    .header-inner:lang(en), .header-nav:lang(en) { gap: var(--s-2); }
+    .header-inner:lang(en) { padding-inline: var(--s-3); }
+  }
+  /* 英文菜单文字较长，窄屏使用品牌图形保留全部导航项 */
+  @media (max-width: 479px) {
+    .header-inner:lang(en) :global(.brand-text) { display: none; }
+  }
+  /* 窄于 375 的小屏：顶栏放不下英文名，只在顶栏隐藏（页脚仍完整显示） */
+  @media (max-width: 374px) {
+    .header-nav {
+      gap: var(--s-3);
+      letter-spacing: 0.04em;
+    }
+    .header-inner :global(.brand-en) { display: none; }
+  }
+</style>

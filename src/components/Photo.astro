@@ -1,0 +1,44 @@
+---
+// 照片。读取 public/images/{name}-1200.webp 与 -2400.webp（由 npm run images 生成，调色已烘焙）。
+// 构建时用 sharp 生成 20px 宽的模糊预览图（LQIP）和主色，先显示预览，原图加载完成后淡入，避免首屏闪黑。
+// 没有 JavaScript 时原图直接显示（淡入只在 html.js 下生效）。
+import { getPhotoSources } from '../data/photos';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  name: string;
+  alt: string;
+  position?: string;
+  priority?: boolean;
+  sizes?: string;
+  sources?: Awaited<ReturnType<typeof getPhotoSources>>;
+}
+
+const {
+  lang, name, alt, position = '50% 50%', priority = false,
+  sizes = '(max-width: 767px) 100vw, (max-width: 1279px) 70vw, 900px',
+  sources: preparedSources,
+} = Astro.props;
+const sources = preparedSources === undefined ? await getPhotoSources(name) : preparedSources;
+---
+{sources ? (
+  <div class="photo" style={sources.placeholderStyle}>
+    <img
+      class="photo-img"
+      src={sources.src}
+      srcset={sources.srcset}
+      sizes={sources.srcset ? sizes : undefined}
+      alt={alt}
+      style={`object-position:${position}`}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding="async"
+      onload="this.classList.add('is-loaded')"
+    />
+  </div>
+) : (
+  <div class="photo photo--missing" role="img" aria-label={alt}>
+    <span>{lang === 'zh' ? '待放入' : 'Missing image:'} images-src/{name}.jpg</span>
+  </div>
+)}

@@ -1,0 +1,43 @@
+---
+// 照片底纹：固定在视口，只在内容面板范围内可见（面板 clip-path 裁切），不用 background-attachment: fixed（iOS 失效）。
+// layers 来自 src/data/site.ts 的 wash；section 是页面上的段落 id，切换逻辑见 src/scripts/wash.ts。
+import { getPhotoPreview } from '../data/photos';
+
+interface Props {
+  layers: readonly { section: string; image: string }[];
+}
+const { layers } = Astro.props;
+---
+<div class="wash" aria-hidden="true">
+  {layers.map(({ section, image }, index) => {
+    const preview = getPhotoPreview(image);
+    return (
+      <div
+        class:list={['wash-layer', index === 0 && 'is-active']}
+        data-wash={section}
+        style={preview ? `background-image:url(${preview})` : undefined}
+      ></div>
+    );
+  })}
+</div>
+
+<style>
+  /* 沙色之上一层暖色单色照片，读作纹理而不是图片 */
+  .wash {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .wash-layer {
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat;
+    filter: var(--wash-filter);
+    opacity: 0;
+  }
+  .wash-layer.is-active { opacity: var(--wash-opacity); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wash-layer { transition: opacity 800ms ease; }
+  }
+</style>

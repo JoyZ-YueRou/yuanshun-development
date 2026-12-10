@@ -1,0 +1,361 @@
+---
+// 关于远顺：公司简介（完整版 + 宗旨愿景）、四个业务板块（含目录和结构化信息）、五家成员企业。
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DetailRow from '../components/DetailRow.astro';
+import Photo from '../components/Photo.astro';
+import Num from '../components/Num.astro';
+import { getSite } from '../data/site';
+import { getBusinesses } from '../data/business';
+import { getMembers } from '../data/members';
+import { localize, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const site = getSite(lang);
+const { ui } = site;
+const members = getMembers(lang);
+const businesses = getBusinesses(lang);
+---
+<BaseLayout lang={lang} page="about" businesses={businesses}>
+  <!-- 页头：沙色底上的简介，没有整屏首屏 -->
+  <section class="container grid page-intro" id="about" aria-labelledby="about-title">
+    <div class="page-intro-text">
+      <p class="eyebrow">{site.about.eyebrow}</p>
+      <h1 class="h2 page-title" id="about-title"><Num text={site.about.title} /></h1>
+      {site.about.body.map((paragraph) => <p class="body page-body">{paragraph}</p>)}
+    </div>
+    <dl class="principles">
+      {site.about.principles.map((p) => (
+        <div>
+          <dt class="caption">{p.label}</dt>
+          <dd>{p.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- 业务：左侧目录固定，右侧四项业务依次排列 -->
+  <section class="container grid business" id="business" aria-labelledby="business-title">
+    <aside class="biz-index">
+      <div class="biz-sticky">
+        <h2 class="h2" id="business-title">{site.business.title}</h2>
+        <p class="caption biz-intro">{site.business.intro}</p>
+        <nav class="biz-tabs" aria-label={ui.bizIndexAria}>
+          <ol>
+            {businesses.map((b, i) => (
+              <li>
+                <a href={`#${b.id}`} aria-current={i === 0 ? 'true' : undefined}>
+                  <span class="num biz-num">{b.number}</span>
+                  <span class="biz-label">
+                    <span class="biz-name">{b.name}</span>
+                    <span class="caption biz-tag">{b.tag}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="biz-list">
+      {businesses.map((b) => (
+        <article class:list={['biz-item', `biz-item--${b.layout}`, 'hover-zoom']} id={b.id} aria-labelledby={`${b.id}-title`}>
+          <div class="biz-head">
+            <span class="num biz-head-num">{b.number}</span>
+            <span class="eyebrow fade">{b.tag}</span>
+          </div>
+          <div class="media biz-media" style={`aspect-ratio:${b.aspect}`} data-drift>
+            <Photo lang={lang} name={b.image} alt={b.alt} position={b.position} />
+          </div>
+          <div class:list={['biz-side', !b.layout.startsWith('portrait-') && 'biz-side--split']}>
+            <div class="biz-copy">
+              <h3 class="h3" id={`${b.id}-title`}>{b.name}</h3>
+              <p class="body">{b.text}</p>
+              {b.href && b.href !== '#' && <a class="link" href={localize(lang, b.href)}>{ui.learnMore}{b.name}</a>}
+            </div>
+            <dl>
+              <DetailRow label={ui.entities}>
+                {b.entities.map((entity) => <span class="meta-line">{entity}</span>)}
+              </DetailRow>
+              {b.stats?.map((stat) => <DetailRow {...stat} />)}
+              <DetailRow label={ui.services}>
+                {b.services.map((service) => <span class="meta-line">{service}</span>)}
+              </DetailRow>
+              {b.projects && <DetailRow label={ui.projects} projects={b.projects} />}
+            </dl>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 成员企业：左侧标题，右侧五家企业依次排列 -->
+  <section class="container grid members" id="members" aria-labelledby="members-title">
+    <div class="members-head">
+      <h2 class="h2" id="members-title">{site.members.title}</h2>
+      <p class="caption members-intro">{site.members.intro}</p>
+    </div>
+    <ol class="member-list">
+      {members.map((m, i) => (
+        <li class="member" id={m.id}>
+          <div class="member-id">
+            <span class="num member-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="h3">{m.name}</h3>
+            <p class="caption member-sub">{ui.foundedIn} <Num text={m.founded} /> · {m.segment}</p>
+          </div>
+          <div class="member-body">
+            <p class="body">{m.text}</p>
+            {(m.projects || m.stats) && (
+              <dl class="member-meta">
+                {m.projects && <DetailRow label={m.projectsLabel} projects={m.projects} />}
+                {m.stats?.map((stat) => <DetailRow {...stat} />)}
+              </dl>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ============ 页头：文 1–6 栏，宗旨愿景 8–12 栏 ============ */
+  .page-intro {
+    align-items: end;
+    row-gap: var(--s-6);
+  }
+  .page-intro-text { grid-column: 1 / span 6; }
+  .page-title { margin-top: var(--s-3); }
+  .page-body { margin-top: var(--s-5); }
+  .page-body + .page-body { margin-top: var(--s-3); }
+  .principles { grid-column: 8 / -1; }
+  .principles > div {
+    padding: var(--s-3) 0;
+    border-top: var(--rule-w) solid var(--rule);
+  }
+  .principles > div:last-child { border-bottom: var(--rule-w) solid var(--rule); }
+  .principles dt { margin-bottom: var(--s-1); }
+  .principles dd {
+    font-family: var(--serif);
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+    color: var(--ink);
+    font-feature-settings: 'palt';
+    text-wrap: balance;
+  }
+
+  /* ============ 业务：目录 1–4 栏固定，内容 5–12 栏 ============ */
+  .business,
+  .members {
+    padding-top: var(--s-10);
+    align-items: start;
+  }
+  .biz-index {
+    grid-column: 1 / span 4;
+    align-self: stretch;
+  }
+  .biz-sticky {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-7));
+    padding-right: var(--s-6);
+  }
+  .biz-intro { margin: var(--s-2) 0 var(--s-6); }
+  .biz-tabs ol { border-left: var(--rule-w) solid var(--rule); }
+  .biz-tabs a {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    padding: var(--s-3) 0 var(--s-3) var(--s-5);
+    color: var(--text);
+  }
+  .biz-tabs a::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--rule-w));
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+  }
+  .biz-tabs a[aria-current='true'] .biz-name,
+  .biz-tabs a:hover .biz-name { color: var(--accent); }
+  .biz-tabs a[aria-current='true']::before { transform: scaleY(1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .biz-tabs a::before { transition: transform 300ms var(--ease); }
+    .biz-name { transition: color 300ms ease; }
+  }
+  .biz-num {
+    color: var(--accent);
+    font-size: var(--fs-lead);
+    min-width: 1.4em;
+  }
+  .biz-label {
+    display: flex;
+    flex-direction: column;
+  }
+  .biz-name {
+    font-family: var(--serif);
+    font-size: var(--fs-lead);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .biz-tag { line-height: 1.5; }
+
+  .biz-list { grid-column: 5 / -1; }
+  .biz-item, .member {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  .biz-item {
+    row-gap: var(--s-5);
+    align-items: end;
+  }
+  .biz-item + .biz-item { margin-top: var(--s-9); }
+  .biz-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: var(--rule-w) solid var(--rule);
+  }
+  .biz-head-num {
+    font-size: var(--fs-lead);
+    color: var(--text-muted);
+  }
+
+  /* 版式变化：竖图左 / 竖图右 / 偏右 / 偏左 */
+  .biz-item--portrait-left .biz-media { grid-column: 1 / span 5; }
+  .biz-item--portrait-left .biz-side { grid-column: 6 / span 3; }
+  .biz-item--portrait-right .biz-media,
+  .biz-item--portrait-right .biz-side { grid-row: 2; }
+  .biz-item--portrait-right .biz-media { grid-column: 4 / span 5; }
+  .biz-item--portrait-right .biz-side { grid-column: 1 / span 3; }
+  .biz-item--offset-right .biz-media,
+  .biz-item--offset-right .biz-side { grid-column: 3 / span 6; }
+  .biz-item--offset-left .biz-media,
+  .biz-item--offset-left .biz-side { grid-column: 1 / span 6; }
+
+  .biz-side {
+    display: grid;
+    gap: var(--s-6);
+    align-self: end;
+  }
+  .biz-side--split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .biz-copy .body { margin: var(--s-3) 0 var(--s-4); }
+
+  .meta-line { display: block; }
+
+  /* ============ 成员企业：标题 1–4 栏，名录 5–12 栏 ============ */
+  .members-head {
+    grid-column: 1 / span 4;
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-7));
+  }
+  .members-intro { margin-top: var(--s-3); }
+  .member-list {
+    grid-column: 5 / -1;
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+  .member {
+    row-gap: var(--s-4);
+    padding: var(--s-7) 0;
+    border-top: var(--rule-w) solid var(--rule);
+  }
+  .member-id { grid-column: 1 / span 3; }
+  .member-num {
+    display: block;
+    font-size: var(--fs-lead);
+    color: var(--text-muted);
+    margin-bottom: var(--s-2);
+  }
+  .member-sub { margin-top: var(--s-2); }
+  .member-body { grid-column: 4 / -1; }
+  .member-meta { margin-top: var(--s-5); }
+
+  /* ============ 平板 768–1023（8 栏） ============ */
+  @media (max-width: 1023px) {
+    .page-intro-text, .principles { grid-column: 1 / -1; }
+    .business, .members { padding-top: var(--s-9); }
+    .biz-index, .members-head { grid-column: 1 / span 3; }
+    .biz-list, .member-list { grid-column: 4 / -1; }
+    .biz-sticky { padding-right: 0; }
+    /* 内容栏只有 5 栏宽，各版式统一为上图下文 */
+    .biz-item {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .biz-side--split { grid-template-columns: minmax(0, 1fr); }
+    .member-id, .member-body { grid-column: 1 / -1; }
+  }
+
+  /* ============ 手机 < 768（4 栏） ============ */
+  @media (max-width: 767px) {
+    .business, .members { padding-top: var(--s-8); }
+
+    /* 目录变成顶栏下方吸顶的整宽横向标签条 */
+    .biz-index, .biz-sticky { display: contents; }
+    .biz-index h2, .biz-intro { grid-column: 1 / -1; }
+    .biz-intro { margin-bottom: var(--s-4); }
+    .biz-tabs {
+      grid-column: 1 / -1;
+      position: sticky;
+      top: var(--header-h);
+      z-index: 5;
+      margin-inline: calc(-1 * var(--gutter));
+      background: var(--paper);
+      border-bottom: var(--rule-w) solid var(--rule);
+    }
+    .biz-tabs ol {
+      display: flex;
+      overflow-x: auto;
+      border-left: 0;
+      padding: 0 var(--gutter);
+      scrollbar-width: none;
+    }
+    .biz-tabs ol::-webkit-scrollbar { display: none; }
+    .biz-tabs a {
+      padding: var(--s-4) 0;
+      margin-right: var(--s-5);
+      white-space: nowrap;
+    }
+    .biz-tabs a::before {
+      left: 0;
+      right: 0;
+      top: auto;
+      width: auto;
+      height: 2px;
+      transform: scaleX(0);
+    }
+    .biz-tabs a[aria-current='true']::before { transform: scaleX(1); }
+    .biz-num, .biz-tag { display: none; }
+    .biz-name { font-size: var(--fs-body); }
+
+    .biz-list {
+      grid-column: 1 / -1;
+      padding-top: var(--s-6);
+    }
+    .biz-item + .biz-item { margin-top: var(--s-8); }
+    /* 跳转到某项业务时，让出吸顶标签条的高度 */
+    .biz-item { scroll-margin-top: var(--s-8); }
+
+    .members-head {
+      grid-column: 1 / -1;
+      position: static;
+      margin-bottom: var(--s-6);
+    }
+    .member-list { grid-column: 1 / -1; }
+    .member {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--s-6) 0;
+    }
+  }
+</style>

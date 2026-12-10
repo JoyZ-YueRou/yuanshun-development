@@ -1,0 +1,42 @@
+---
+import Num from './Num.astro';
+
+interface Props {
+  label?: string;
+  projects?: readonly string[];
+  value?: string;
+}
+
+const { label, projects, value } = Astro.props;
+---
+<div>
+  <dt class="caption">{label}</dt>
+  <dd>
+    {projects ? (
+      <ul class="projects">{projects.map((project) => <li>{project}</li>)}</ul>
+    ) : value !== undefined ? (
+      <Num text={value} />
+    ) : (
+      <slot />
+    )}
+  </dd>
+</div>
+
+<style>
+  div {
+    padding: var(--s-3) 0;
+    border-top: var(--rule-w) solid var(--rule);
+  }
+  div:last-child { border-bottom: var(--rule-w) solid var(--rule); }
+  dt { margin-bottom: var(--s-1); }
+  dd {
+    font-size: var(--fs-small);
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--s-4);
+  }
+</style>

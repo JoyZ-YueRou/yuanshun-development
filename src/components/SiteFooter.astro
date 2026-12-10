@@ -1,0 +1,138 @@
+---
+// 页脚：文字收尾 + 联系方式。两页共用，id="contact" 是顶栏「联系」的落点。
+import Brand from './Brand.astro';
+import { getSite } from '../data/site';
+import type { NavLink } from '../data/nav';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  links: NavLink[];
+  businessLinks: NavLink[];
+}
+
+const { lang, links, businessLinks } = Astro.props;
+const site = getSite(lang);
+const { contact, ui } = site;
+const navigation = [
+  { className: 'footer-nav', title: ui.footerNavTitle, label: ui.footerNavAria, links },
+  { className: 'footer-biz', title: ui.nav.business, label: ui.nav.business, links: businessLinks },
+];
+const contactRows: { label: string; value: string; href?: string }[] = [
+  { label: ui.phone, value: contact.phone, href: contact.phoneHref },
+  { label: ui.address, value: contact.address },
+];
+---
+<footer class="site-footer on-dark" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <p class="closing" aria-hidden="true">{contact.closing}</p>
+
+    <div class="grid footer-top">
+      <div class="footer-brand">
+        <Brand lang={lang} />
+        <p class="footer-desc">{site.companyName}</p>
+      </div>
+
+      {navigation.map(({ className, title, label, links }) => (
+        <nav class:list={['footer-col', className]} aria-label={label}>
+          <h2 class="footer-title">{title}</h2>
+          <ul>
+            {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
+
+      <div class="footer-col footer-contact">
+        <h2 class="footer-title" id="contact-title">{contact.title}</h2>
+        <dl>
+          {contactRows.map(({ label, value, href }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{href ? <a href={href}>{value}</a> : value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>{contact.copyright}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: var(--ivory);
+    font-size: var(--fs-small);
+  }
+  .footer-col a:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .closing {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: var(--fs-closing);
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    padding: var(--s-10) 0 var(--s-9);
+    font-feature-settings: 'palt';
+  }
+  .footer-top {
+    row-gap: var(--s-6);
+    padding: var(--s-7) 0;
+    border-top: var(--rule-w) solid var(--rule-on-dark);
+  }
+  .footer-brand {
+    grid-column: 1 / span 4;
+    --brand-mark-width: var(--s-7);
+  }
+  .footer-desc {
+    margin-top: var(--s-4);
+    color: var(--on-dark-muted);
+  }
+  .footer-nav { grid-column: 6 / span 2; }
+  .footer-biz { grid-column: 8 / span 2; }
+  .footer-contact { grid-column: 10 / span 3; }
+  .footer-title {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: var(--fs-eyebrow);
+    letter-spacing: 0.1em;
+    color: var(--on-dark-muted);
+    margin-bottom: var(--s-3);
+  }
+  .footer-col li + li { margin-top: var(--s-2); }
+  .footer-contact dl div {
+    display: flex;
+    gap: var(--s-4);
+  }
+  .footer-contact dl div + div { margin-top: var(--s-2); }
+  .footer-contact dt {
+    color: var(--on-dark-muted);
+    flex: 0 0 auto;
+  }
+  .footer-contact a { white-space: nowrap; }
+  /* 英文标签长短不一，统一宽度让值对齐 */
+  .site-footer:lang(en) .footer-contact dt { min-width: 4.5em; }
+  .footer-bottom {
+    padding: var(--s-5) 0 max(var(--s-5), env(safe-area-inset-bottom));
+    border-top: var(--rule-w) solid var(--rule-on-dark);
+    color: var(--on-dark-muted);
+    font-size: var(--fs-caption);
+  }
+
+  @media (max-width: 1023px) {
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-nav { grid-column: 1 / span 2; }
+    .footer-biz { grid-column: 3 / span 3; }
+    .footer-contact { grid-column: 6 / span 3; }
+  }
+  @media (max-width: 767px) {
+    .closing { padding: var(--s-9) 0 var(--s-8); }
+    .footer-nav, .footer-biz { grid-column: span 2; }
+    .footer-contact { grid-column: 1 / -1; }
+  }
+</style>

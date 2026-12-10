@@ -1,0 +1,53 @@
+---
+import { brand, getSite } from '../data/site';
+import { localize, pagePaths, type Lang } from '../i18n';
+import { withBase } from '../paths';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const site = getSite(lang);
+---
+<a class="brand" href={localize(lang, pagePaths.home)} aria-label={`${brand[lang]} ${site.ui.brandHome}`}>
+  <img class="brand-mark" src={withBase('/brand/logo-mark.svg')} width="84" height="96" alt="" />
+  <span class="brand-text">
+    <span class="brand-cn" lang="zh-CN">{brand.zh}</span>
+    <span class="brand-en" lang="en">{brand.en}</span>
+  </span>
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .brand-mark {
+    width: var(--brand-mark-width, var(--s-6));
+    height: auto;
+    display: block;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+  }
+  .brand-cn {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: var(--fs-lead);
+    letter-spacing: 0.1em;
+  }
+  .brand-en {
+    font-family: var(--latin);
+    font-style: italic;
+    font-size: var(--fs-eyebrow);
+    color: var(--on-dark-muted);
+  }
+
+  @media (max-width: 767px) {
+    .brand-mark { width: var(--brand-mark-width, var(--s-5)); }
+    .brand { gap: var(--s-2); }
+    .brand-cn { font-size: var(--fs-body); }
+    .brand-en { font-size: var(--fs-caption); }
+  }
+</style>

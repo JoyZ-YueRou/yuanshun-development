@@ -1,0 +1,64 @@
+---
+// 主要数据（2 × 2）。数据在 src/data/site.ts 的 facts。
+import Num from './Num.astro';
+import { getSite } from '../data/site';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const site = getSite(Astro.props.lang);
+---
+<ul class="facts" aria-label={site.facts.title}>
+  {site.facts.items.map((f, i) => (
+    <li class="fact">
+      <span class="fact-value"><Num text={f.value} /><small>{f.unit}</small></span>
+      <span class="caption fade" style={`--d:${i}`}>{f.label}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-5);
+    margin-top: var(--s-8);
+  }
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding-top: var(--s-3);
+    border-top: var(--rule-w) solid var(--rule);
+  }
+  .fact-value {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: var(--fs-stat);
+    line-height: 1.2;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .fact-value small {
+    font-size: var(--fs-small);
+    margin-left: var(--s-1);
+    color: var(--text-muted);
+  }
+  /* 英文单位较长（households），允许单位换到下一行 */
+  .fact-value:lang(en) { white-space: normal; }
+  .fact-value:lang(en) small { display: inline-block; }
+
+  @media (max-width: 1023px) {
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+      margin-top: var(--s-7);
+    }
+  }
+  @media (max-width: 767px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-5) var(--s-4);
+    }
+    .fact-value { font-size: clamp(28px, 10vw, var(--fs-stat)); }
+  }
+</style>

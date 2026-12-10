@@ -1,0 +1,6 @@
+---
+// 把文字中的拉丁数字包成 .num（Cormorant 斜体、等高等宽），其余文字原样输出。
+interface Props { text: string }
+const parts = Astro.props.text.split(/(\d[\d.,]*)/);
+---
+{parts.map((p, i) => (i % 2 === 1 ? <span class="num">{p}</span> : p))}

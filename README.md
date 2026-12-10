@@ -9,8 +9,6 @@ The site has two page templates, Home and About, each published in Chinese and E
 | Home | `/` | `/en/` |
 | About (company, business segments, member companies) | `/about` | `/en/about` |
 
-Live course project: [Yuanshun Development on NYU i6](https://i6.cims.nyu.edu/~zz11406/FInal/).
-
 ## Getting Started
 
 ### Requirements
@@ -45,13 +43,7 @@ Then open http://localhost:4321.
 
 ### Deploy
 
-For the current NYU i6 deployment, run:
-
-```bash
-npm run build -- --base /~zz11406/FInal
-```
-
-Upload the contents of `dist/` to the existing `FInal` web folder on i6. For a site hosted at a domain root, run `npm run build`. Both builds produce static files.
+Run `npm run build` and upload the contents of `dist/` to your static host. If the site is hosted in a subdirectory, build with `npm run build -- --base /your-subdirectory`.
 
 ### Feature list
 

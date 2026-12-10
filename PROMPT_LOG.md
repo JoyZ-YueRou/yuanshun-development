@@ -468,7 +468,7 @@ check all codes and make sure they are Clean, well-organized code with proper sy
 
 > just the dist
 
-**What we achieved:** Confirmed that FileZilla should upload the contents of `dist/` directly into the server's destination folder. The user then shared screenshots of the transfer and the unstyled live homepage. We rebuilt with the NYU i6 base path and verified the generated links and asset paths.
+**What we achieved:** Confirmed that FileZilla should upload the contents of `dist/` directly into the server's destination folder. The user then shared screenshots of the transfer and the unstyled live homepage. We rebuilt with the deployment base path and verified the generated links and asset paths.
 
 ## 41. 2026-12-09 · Publish the corrected site
 
@@ -480,4 +480,4 @@ check all codes and make sure they are Clean, well-organized code with proper sy
 
 > can you zip it for me
 
-**What we achieved:** Packaged the source, website assets, and course documentation. Added the live site link and its build command to the submission README. The supplied brief sets a maximum of three pages. The project uses two page templates across four localized URLs.
+**What we achieved:** Packaged the source, website assets, and course documentation. Updated the submission README with build instructions. The supplied brief sets a maximum of three pages. The project uses two page templates across four localized URLs.

@@ -86,7 +86,3 @@ Each finished component gets a checkmark and a short note on how it works. Open 
 - [ ] **Business detail pages:** build them, then set each `href` in `business.ts`.
 - [ ] **AI-generated renders:** replace them or label them. The hero image carries a 豆包 watermark.
 - [ ] **Client recordings:** re-record them so they show the current two-page, bilingual site.
-
-## Course deployment
-
-- [x] **Published on NYU i6**. The build prefixes navigation and assets with the course site's subdirectory. FileZilla uploaded the static build, and a browser check confirmed the homepage styling and images plus the English and About navigation.
